@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import bcrypt from 'bcrypt'
+import { waitUntil } from '@vercel/functions'
 import User from '../models/User.js'
 import LearningPreference from '../models/LearningPreference.js'
 import PasswordReset, { MAX_ATTEMPTS } from '../models/PasswordReset.js'
@@ -50,10 +51,12 @@ export default class AuthService {
     }
     const otp = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0')
     await PasswordReset.issue(user.id, bcrypt.hashSync(otp, 10))
-    // Tanpa await: waktu respons tidak bergantung pada pengiriman email.
-    Promise.resolve()
-      .then(() => this.#sendOtp(user.email, otp))
-      .catch((err) => console.error('Gagal mengirim OTP:', err.message))
+    // waitUntil: respons tidak menunggu email, tapi Vercel tidak membekukan fungsi sebelum email terkirim.
+    waitUntil(
+      Promise.resolve()
+        .then(() => this.#sendOtp(user.email, otp))
+        .catch((err) => console.error('Gagal mengirim OTP:', err.message)),
+    )
   }
 
   async resetPassword({ email, otp, password }) {

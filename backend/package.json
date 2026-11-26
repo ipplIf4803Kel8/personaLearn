@@ -12,6 +12,7 @@
     "test": "DB_NAME=personalearn_test node scripts/migrate.js && DB_NAME=personalearn_test vitest run --no-file-parallelism"
   },
   "dependencies": {
+    "@vercel/functions": "^3.11.4",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
